@@ -1,0 +1,108 @@
+[3:33 AM, 12/11/2026] رجب 2: <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موقع الفيديوهات</title>
+<style>
+  :root { --bg:#12141c; --card:#1b1f2b; --text:#eef1f7; --muted:#8891a3; --line:#2b3040; --brand:#e0444b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",Tahoma,Arial,sans-serif; padding-bottom:30px; }
+  header { padding:18px; text-align:center; font-size:1.3rem; font-weight:bold; border-bottom:1px solid var(--line); }
+  .wrap { max-width:900px; margin:auto; padding:16px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px; }
+  .box h3 { margin-top:0; }
+  input[type="file"], input[type="text"], input[type="password"] { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:#0f1118; color:var(--text); margin-bottom:10px; font-family:inherit; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:11px 18px; font-size:1rem; cursor:pointer; font-family:inherit; }
+  .list { display:grid; gap:16px; }
+  .vcard { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .vcard video { width:100%; border-radius:8px; max-height:450px; background:#000; }
+  .vcard h3 { margin:10px 0 4px; }
+  .empty { text-align:center; color:var(--muted); padding:40px; }
+  .hidden { display:none !important; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .logout { background:#333a4d; }
+</style>
+</head>
+<body>
+
+<header>موقع الفيديوهات</header>
+
+<div class="wrap">
+
+  <!-- صندوق تسجيل دخول الأدمن -->
+  <div class="box" id="loginBox">
+    <h3>دخول الأدمن</h3>
+    <input type="password" id="adminPass" placeholder="كلمة السر">
+    <button onclick="login()">دخول</button>
+  </div>
+
+  <!-- صندوق رفع الفيديو، يظهر بعد الدخول بس -->
+  <div class="box hidden" id="uploadBox">
+    <div class="topbar">
+      <h3>رفع فيديو جديد</h3>
+      <button class="logout" onclick="logout()">تسجيل خروج</button>
+    </div>
+    <input type="text" id="vTitle" placeholder="عنوان الفيديو">
+    <input type="file" id="vFile" accept="video/*">
+    <button onclick="addVideo()">رفع الفيديو</button>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+  // غيّر كلمة السر دي
+  var ADMIN_PASSWORD = "01069496290";
+
+  var videos = JSON.parse(localStorage.getItem("videoTitles") || "[]");
+  // ملحوظة: الفيديوهات نفسها بتتخزن في الذاكرة بس أثناء فتح الصفحة، وبتتمسح لو قفلت المتصفح
+
+  function login() {
+    var p = document.getElementById("adminPass").value;
+    if (p === ADMIN_PASSWORD) {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("uploadBox").classList.remove("hidden");
+    } else {
+      alert("كلمة السر غلط.");
+    }
+  }
+
+  function logout() {
+    document.getElementById("uploadBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("adminPass").value = "";
+  }
+
+  function addVideo() {
+    var title = document.getElementById("vTitle").value.trim();
+    var file = document.getElementById("vFile").files[0];
+    if (!title || !file) { alert("اكتب عنوان واختار فيديو."); return; }
+
+    var url = URL.createObjectURL(file);
+    videos.unshift({ title: title, url: url });
+    document.getElementById("vTitle").value = "";
+    document.getElementById("vFile").value = "";
+    render();
+  }
+
+  function render() {
+    var list = document.getElementById("list");
+    list.innerHTML = "";
+    if (videos.length === 0) {
+      list.innerHTML = '<div class="empty">لسه مفيش فيديوهات.</div>';
+      return;
+    }
+    videos.forEach(function(v) {
+      var d = document.createElement("div");
+      d.className = "vcard";
+      d.innerHTML = '<video controls src="' + v.url + '"></video><h3>' + v.title + '</h3>';
+      list.appendChild(d);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
+[4:40 AM, 12/11/2026] رجب 2: بعد ما تكتب الرابط وتضغط إنتر، المفروض تظهرلك صفحة تسجيل دخول الراوتر. لو ظهرتلك، دخل اسم المستخدم والباسورد—
